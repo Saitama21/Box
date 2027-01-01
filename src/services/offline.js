@@ -68,8 +68,14 @@ export function initOffline(callback) {
       const registration = await sw.register(SW_URL, {scope:ROOT.href, updateViaCache:'none'});
       registration.addEventListener('updatefound', () => {
         const worker = registration.installing;
-        if (worker) worker.addEventListener('statechange', check);
-        check();
+        if (!worker) return;
+        // Never ping the outgoing controller while the replacement is installing
+        // or waiting. It must be allowed to go idle before the replacement claims.
+        worker.addEventListener('statechange', () => {
+          if (worker.state === 'activated') check();
+          if (worker.state === 'redundant' && !sw.controller)
+            report(false, 'Не удалось установить офлайн-кэш');
+        });
       });
       // Registration initiates checking for updates (including from the old CNC shell).
       // An offline update failure must not hide a complete installed cache.

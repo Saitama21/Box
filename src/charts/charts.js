@@ -16,7 +16,7 @@ export function trendChart(points){
   [0,1,2,3].forEach(i=>root.append(svg('line',{x1:0,x2:w,y1:i*h/3,y2:i*h/3,stroke:'#303641','stroke-dasharray':'3 4'})));
   const coords=values.map((v,i)=>[(i/(Math.max(1,values.length-1)))*(w-12)+6, h-v/max*(h-10)-2]);
   if(coords.length){const p=coords.map(([x,y])=>x+','+y).join(' ');root.append(svg('polygon',{points:'6,'+h+' '+p+' '+(w-6)+','+h,fill:'url(#fill-trend)'}),svg('polyline',{points:p,fill:'none',stroke:'#a8c7ff','stroke-width':2.7,'stroke-linejoin':'round','stroke-linecap':'round'}));}
-  ['1','4','8','12'].forEach((s,i)=>{const txt=svg('text',{x:i*(w-24)/3+12,y:137,fill:'#a1aaba','font-size':10,'text-anchor':'middle'});txt.textContent=s+' мес.';root.append(txt);});
+  ['1','4','8','12'].forEach((s,i)=>{const txt=svg('text',{x:[2,w/3,2*w/3,w-2][i],y:137,fill:'#a1aaba','font-size':10,'text-anchor':i===0?'start':i===3?'end':'middle'});txt.textContent=s+' мес.';root.append(txt);});
   const output=el('p',{class:'hint chart-output','aria-live':'polite'},'Выберите месяц для просмотра суммы.');
   const range=el('input',{type:'range',min:1,max:Math.max(1,points.length),value:Math.max(1,points.length),'aria-label':'Месяц прогноза'});
   const update=()=>{const p=points[Number(range.value)-1];if(p)output.textContent=p.month+': '+money(p.capital??p.savings??0);};range.addEventListener('input',update);update();

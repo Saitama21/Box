@@ -81,20 +81,34 @@ def wait_ready(page, selector):
     page.locator(selector).wait_for(timeout=15000)
 
 
-def wait_worker_version(page, expected):
-    page.wait_for_function("""async version => {
-      const c = navigator.serviceWorker.controller;
-      if (!c || c.state !== 'activated') return false;
-      return await new Promise(resolve => {
-        const ch = new MessageChannel();
-        const t = setTimeout(() => {ch.port1.close(); resolve(false)}, 1000);
-        ch.port1.onmessage = e => {
-          clearTimeout(t); ch.port1.close();
-          resolve(e.data.version === version && e.data.ready === true);
-        };
-        c.postMessage({type:'CAPITAL_CACHE_STATUS'}, [ch.port2]);
-      });
-    }""", arg=expected, timeout=30000)
+def wait_worker_version(page, expected, required_keys, removed_key):
+    """Poll awaited values through evaluate; wait_for_function treats Promises as truthy.
+
+    A resolved false async predicate can otherwise permit an early continuation
+    before the new worker has activated and claimed its client. Poll identity
+    first; message only the replacement, because waking the outgoing worker
+    can prevent it from becoming idle and delay activation.
+    """
+    deadline = time.monotonic() + 30
+    status, keys, controlling_active = None, [], False
+    while time.monotonic() < deadline:
+        controlling_active = page.evaluate("""async () => {
+          const c = navigator.serviceWorker.controller;
+          const r = await navigator.serviceWorker.getRegistration();
+          return !!c && c !== window.__capitalPreviousController &&
+            c.state === 'activated' && r?.active === c;
+        }""")
+        if controlling_active:
+            status = worker_status(page)
+            keys = cache_keys(page)
+            if (status and status['version'] == expected and status['ready']
+                    and status['total'] == len(CORE)
+                    and all(k in keys for k in required_keys)
+                    and removed_key not in keys):
+                return status
+        page.wait_for_timeout(100)
+    raise AssertionError(f'Worker {expected} did not activate: '
+                         f'status={status}, active={controlling_active}, caches={keys}')
 
 
 def main():
@@ -155,18 +169,24 @@ def main():
 
                 # Update only the isolated fixture, not the actual application.
                 time.sleep(2)  # HTTP last-modified timestamps often have second precision.
-                (fixture / 'sw.js').write_text(
-                    WORKER.replace(f"'{VERSION}'", f"'{NEW_VERSION}'"), encoding='utf-8')
                 client = fixture / 'src/services/offline.js'
-                client.write_text(client.read_text(encoding='utf-8').replace(
+                client_next = client.with_suffix('.next')
+                client_next.write_text(client.read_text(encoding='utf-8').replace(
                     f"'{VERSION}'", f"'{NEW_VERSION}'"), encoding='utf-8')
+                client_next.replace(client)
+                worker_next = fixture / 'sw.next'
+                worker_next.write_text(WORKER.replace(
+                    f"'{VERSION}'", f"'{NEW_VERSION}'"), encoding='utf-8')
+                worker_next.replace(fixture / 'sw.js')
+                # Do not send messages to the previous worker during activation:
+                # re-waking it can keep an otherwise installed replacement waiting.
+                page.evaluate('window.__capitalPreviousController=navigator.serviceWorker.controller')
                 page.evaluate('async()=>await (await navigator.serviceWorker.getRegistration()).update()')
-                wait_worker_version(page, NEW_VERSION)
                 new_key = 'capital-shell:' + fixture_url + ':' + NEW_VERSION
-                page.wait_for_function("""async keys => {
-                  const list = await caches.keys();
-                  return list.includes(keys[0]) && !list.includes(keys[1]) && list.includes(keys[2]);
-                }""", arg=[new_key, fixture_key, app_key], timeout=20000)
+                status = wait_worker_version(page, NEW_VERSION,
+                                             required_keys=[new_key, app_key],
+                                             removed_key=fixture_key)
+                assert status['version'] == NEW_VERSION and status['ready'], status
                 page.reload()
                 wait_ready(page, '#ready:text-is("ready")')
                 assert page.evaluate('(k)=>localStorage.getItem(k)', MARKER_KEY) == MARKER
