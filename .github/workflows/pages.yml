@@ -1,4 +1,4 @@
-name: Deploy Thread Drill PWA
+name: Deploy CAPITAL PWA
 on:
   push:
     branches: [main]
@@ -19,8 +19,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Assemble static application
+        run: |
+          mkdir -p _site
+          cp index.html manifest.webmanifest sw.js .nojekyll _site/
+          cp -r src assets _site/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
+  release:
+    needs: deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build release archive
+        run: |
+          mkdir -p /tmp/capital-release
+          zip -q -r /tmp/capital-release/CAPITAL-v0.1.0.zip index.html manifest.webmanifest sw.js .nojekyll src assets README.md CHANGELOG.md VERSION docs tests package.json
+          cd /tmp/capital-release
+          sha256sum CAPITAL-v0.1.0.zip > SHA256SUMS
+      - name: Publish versioned release if absent
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="v$(cat VERSION)"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; not overwriting."
+          else
+            gh release create "$tag" /tmp/capital-release/CAPITAL-v0.1.0.zip /tmp/capital-release/SHA256SUMS --target "$GITHUB_SHA" --title "CAPITAL $tag" --notes-file CHANGELOG.md
+          fi

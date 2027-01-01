@@ -1,0 +1,14 @@
+# Источники и заимствования
+Ресурсы владельца просмотрены в режиме чтения. Публичные финансовые данные не используются.
+- ResourceHub-Catalog [e7f195d](https://github.com/Saitama21/ResourceHub-Catalog/tree/e7f195d411de04e49baa4c20d5025e3f0d7366dc): AGENTS.md, README.md, assets/tokens.css (дословно локальная копия); data/resources.json пуст. Дизайн-токены Graphite.
+- Web-UI-Kit [1bc9815](https://github.com/Saitama21/Web-UI-Kit/tree/1bc98151b55e2dace89d2aa7bd3126db22af6b31): AGENTS.md, README, assets/components.css (локальная копия); статические SVG-примитивы, формы, панели.
+- Beta-test- [8618724](https://github.com/Saitama21/Beta-test-/blob/8618724cb76eb78732a6869ceff2c2f30aac34b8/styles.css#L174-L191): точные шесть свойств фиксированного Dock. Пять колонок вместо двух. Safe-area только содержанию.
+- Calculator-Pro-2026 [30dc65f](https://github.com/Saitama21/Calculator-Pro-2026/tree/30dc65f91bf4b7e0895c6f1c99774f561eec2448): модульность, относительный manifest; не копируем network-first кэш.
+- Hochu [78334a5](https://github.com/Saitama21/Hochu/tree/78334a52fc551bfb6bfbcdef98ba6bcc7b1a65ad): UI_CONTRACT, цель/прогресс; серверная архитектура для CAPITAL не подходит.
+- part-counter [e092f64](https://github.com/Saitama21/part-counter/tree/e092f64986083853d2f9882eccbb00b7a5906ce8): локальная история, кольцевые индикаторы, scoped PWA.
+- CNC-Cutting-Calc [8e3e2ad](https://github.com/Saitama21/CNC-Cutting-Calc/tree/8e3e2adf075c981f6095763bec28cabaa1b85294): sw.js, src/offline.js, src/storage/index.js — проверяемая автономная готовность, валидируемый импорт.
+- Xiaomi-14T-APK [9356195](https://github.com/Saitama21/Xiaomi-14T-APK/tree/9356195403c2be8275b3cbfa99bfeda98d12faa3): src/core.js, src/backup.js — целочисленные суммы и схема резервной копии.
+- Operating-Modes-Reference-828D [ec3dc0a](https://github.com/Saitama21/Operating-Modes-Reference-828D/tree/ec3dc0a00da9da7a866fe1756817451006f8ee50): tests/offline-runtime.mjs и tests/offline-contract.mjs.
+Проведён обзор доступных репозиториев аккаунта (37; Aaa1 дерево недоступно). AGENTS.md двух дизайн-репозиториев изучены, отдельного UI_CONTRACT в их main не найдено. Отдельных лицензий на их CSS нет; reuse по прямому разрешению владельца, без приписывания MIT.
+Профессиональный ориентир (не включаем зависимости): [Actual Budget](https://actualbudget.org/docs/vision/) MIT, [модель переводов](https://actualbudget.org/docs/transactions/transfers/).
+Первичные документы: [MDN SW install](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerGlobalScope/install_event), [Cache.addAll](https://developer.mozilla.org/en-US/docs/Web/API/Cache/addAll), [WebKit storage policy](https://webkit.org/blog/14403/updates-to-storage-policy/), [Apple установка web app](https://support.apple.com/en-gb/guide/iphone/iphea86e5236/27/ios/27).

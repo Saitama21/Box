@@ -1,18 +1,18 @@
 {
   "id": "./",
-  "name": "Резьба → Сверло | CNC Toolkit",
-  "short_name": "Резьба Сверло",
-  "description": "Метрическая резьба, шаг и диаметр сверла под режущий метчик — в одном окне, без интернета",
+  "name": "CAPITAL — Личные финансы",
+  "short_name": "CAPITAL",
+  "description": "Личный финансовый калькулятор, цели, история и планы. Без интернета.",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#061b38",
-  "theme_color": "#061b38",
+  "background_color": "#101216",
+  "theme_color": "#101216",
   "icons": [
-    {"src":"./icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
-    {"src":"./icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
-    {"src":"./icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+    {"src":"./assets/icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./assets/icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./assets/icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
   ]
 }
