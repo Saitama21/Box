@@ -1,0 +1,7 @@
+_site/
+node_modules/
+__pycache__/
+*.log
+private/
+*.private.json
+playwright-output/
